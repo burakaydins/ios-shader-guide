@@ -2,7 +2,7 @@
 
 A Claude Code skill for writing SwiftUI and Metal shaders on iOS, by [Burak Aydın](https://github.com/burakaydins). Ask for a ripple, a glitch or a holographic card and Claude writes the `.metal` file and the SwiftUI view together, with the right modifier, argument types and `maxSampleOffset`. It can also port Shadertoy/GLSL code and help when an effect silently doesn't show up.
 
-[![build](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml/badge.svg)](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml)
+[![build](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml)
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-blue)](#requirements)
 [![Swift](https://img.shields.io/badge/SwiftUI-Metal-orange)](skills/ios-shader-guide/examples/ShaderLab)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)

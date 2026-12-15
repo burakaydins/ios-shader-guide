@@ -9,6 +9,17 @@ A Claude Code skill for writing SwiftUI and Metal shaders on iOS. Ask for a ripp
 
 <p align="center"><img src="docs/demo.gif" width="320" alt="Plasma, swirl, tap ripple and dissolve shaders running in the ShaderLab demo app"></p>
 
+## What is this?
+
+A shader is a small program that runs on the GPU once for every pixel of a view and decides that pixel's color or position. Since iOS 17, SwiftUI lets you attach one to any view with a single modifier. That's how apps get effects you can't build from stacks and gradients: the wave that spreads from your finger, a card that shimmers as you tilt it, an image that burns away when you delete it. Everything in the GIF above is a shader running on a plain SwiftUI view.
+
+They are hard to get right, though. Shaders are written in Metal Shading Language, a C++ dialect with its own types and math, and the glue between Swift and Metal fails silently. Pass a `float` where the shader expects a color, or forget one attribute on the function, and the app builds and runs, but the effect never appears. There is no error and nothing to set a breakpoint on.
+
+This repo is two things:
+
+1. A skill for Claude. A skill is a folder of instructions and reference docs that Claude Code loads when a task needs it. This one teaches Claude the SwiftUI shader API as Apple documents it, 21 tested recipes, how to port shaders from Shadertoy, and how to track down an effect that won't show. You describe the effect in plain words ("make this card ripple where I tap") and get back a `.metal` file and the SwiftUI code that uses it, with the units of every parameter spelled out.
+2. ShaderLab, a demo app. Every recipe runs in a small iPhone app, so you can see an effect, touch it and copy its code before you put it in your own project. You don't need Claude to use it.
+
 ## Install
 
 ```bash

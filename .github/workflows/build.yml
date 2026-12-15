@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  shaderlab:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift arguments match shader parameters
+        run: python3 skills/ios-shader-guide/tools/check_arguments.py
+
+      - name: Docs are in sync with the .metal files
+        run: |
+          python3 skills/ios-shader-guide/tools/build_recipes.py
+          git diff --exit-code -- skills/ios-shader-guide/references
+
+      - name: Metal toolchain
+        run: xcrun -sdk iphoneos metal --version || xcodebuild -downloadComponent MetalToolchain
+
+      - name: Build ShaderLab
+        run: |
+          xcodebuild -version
+          xcodebuild build \
+            -project skills/ios-shader-guide/examples/ShaderLab/ShaderLab.xcodeproj \
+            -scheme ShaderLab \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO | tail -n 20
+          exit ${PIPESTATUS[0]}

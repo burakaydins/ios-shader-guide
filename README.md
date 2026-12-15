@@ -1,6 +1,6 @@
 # ios-shader-guide
 
-A Claude Code skill for writing SwiftUI and Metal shaders on iOS. Ask for a ripple, a glitch or a holographic card and Claude writes the `.metal` file and the SwiftUI view together, with the right modifier, argument types and `maxSampleOffset`. It can also port Shadertoy/GLSL code and help when an effect silently doesn't show up.
+A Claude Code skill for writing SwiftUI and Metal shaders on iOS, by [Burak Aydın](https://github.com/burakaydins). Ask for a ripple, a glitch or a holographic card and Claude writes the `.metal` file and the SwiftUI view together, with the right modifier, argument types and `maxSampleOffset`. It can also port Shadertoy/GLSL code and help when an effect silently doesn't show up.
 
 [![build](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml/badge.svg)](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml)
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-blue)](#requirements)
@@ -116,6 +116,14 @@ python3 skills/ios-shader-guide/tools/check_arguments.py
 ```
 
 and build the demo app. Without Xcode, `tools/syntax_check.py` does a rough syntax pass.
+
+## About
+
+I'm Burak Aydın, an iOS developer.
+
+What I did here: wrote the skill and its reference docs, the 21 recipes and the ShaderLab app; wrote `check_arguments.py` and the doc generator; set up the GitHub Actions build; and ran every demo on the Simulator and an iPhone 13, which is how the three bugs above were found and fixed.
+
+Issues and pull requests are welcome, especially results from devices I haven't tested.
 
 ## Credits
 

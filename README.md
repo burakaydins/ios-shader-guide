@@ -2,11 +2,12 @@
 
 A Claude Code skill for writing SwiftUI and Metal shaders on iOS. Ask for a ripple, a glitch or a holographic card and Claude writes the `.metal` file and the SwiftUI view together, with the right modifier, argument types and `maxSampleOffset`. It can also port Shadertoy/GLSL code and help when an effect silently doesn't show up.
 
+[![build](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml/badge.svg)](https://github.com/burakaydins/ios-shader-guide/actions/workflows/build.yml)
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-blue)](#requirements)
 [![Swift](https://img.shields.io/badge/SwiftUI-Metal-orange)](skills/ios-shader-guide/examples/ShaderLab)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-<p align="center"><img src="docs/demo.gif" width="300" alt="Plasma and holographic card shaders running in the ShaderLab demo app"></p>
+<p align="center"><img src="docs/demo.gif" width="320" alt="Plasma, swirl, tap ripple and dissolve shaders running in the ShaderLab demo app"></p>
 
 ## Install
 
@@ -67,6 +68,16 @@ SwiftUI shader modifiers need iOS 17, macOS 14, tvOS 17 or visionOS 1. watchOS i
 ```bash
 xcodebuild -downloadComponent MetalToolchain
 ```
+
+## How it's checked
+
+Shader mistakes in SwiftUI rarely fail loudly. If a Swift argument has the wrong type or comes in the wrong order, the build succeeds and the effect just doesn't draw. So the repo checks the parts that the compiler skips:
+
+- `tools/check_arguments.py` reads every `ShaderLibrary` call in the demo app and compares it with the `[[ stitchable ]]` signature in the `.metal` files: count, order and type, including the `half4` that `.color` becomes and the extra count parameter of array arguments.
+- The recipe docs are generated from the `.metal` files, so the code people copy from `recipes.md` is the code that compiles in the demo.
+- [GitHub Actions](.github/workflows/build.yml) runs both checks and builds the demo app on every push.
+
+Running all 26 demos turned up three bugs that compiled fine. The metaballs orbited outside a portrait view, the raymarched sphere was too close to the camera to fit its frame, and the ripple faded in under half a second. All three are fixed.
 
 ## Testing
 

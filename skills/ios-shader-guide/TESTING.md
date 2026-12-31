@@ -1,6 +1,6 @@
 # Testing guide
 
-Last full test: 2026-11-21, Xcode 26.3, iOS 26.2 Simulator and iPhone 13 (iOS 26.7.3); results are in the README. Repeat the steps below after changing shaders or before a release.
+Last test: 2026-12-31 on the iOS 26.2 Simulator (Xcode 26.3); last device run: 2026-11-21, iPhone 13 (iOS 26.7.3). Results are in the README. Repeat the steps below after changing shaders or before a release.
 
 ## 1. Open the ShaderLab project (2 minutes)
 
@@ -15,6 +15,7 @@ Launch arguments (Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Arguments), han
 
 - `-demo plasma` opens a demo directly (names are the `Demo` cases in `ContentView.swift`).
 - `-showFPS` shows a frame-rate meter on demo screens and prints `FPS <demo> <value>` to the console once a second.
+- `-autoDrive` moves sliders and touch points by itself, so interactive demos can be measured without touching the screen.
 
 From the command line (device UDID from `xcrun devicectl list devices`):
 
@@ -52,6 +53,9 @@ Run each one and tick it off. "Expected" is the author's intent; if you see some
 | swirl | A whirlpool around your finger | ✔ |
 | dotGrid | Evenly spaced white dots on black | ✔ |
 | progressRing | A green ring filling clockwise from 12 o'clock; the slider changes it | ✔ |
+| shadertoyDefault | Smooth color gradient that shifts over time | ✔ |
+| kaleido | Mirrored neon rings on black | ✔ |
+| wrappedShader | Smooth color gradient that shifts over time | ✔ |
 | debugUV | Top-left black, top-right red, bottom-left green, bottom-right yellow | ✔ |
 | debugGrid | Red grid lines every 40 points | ✔ |
 | debugAlpha | Text white, surroundings black (alpha view) | ✔ |
@@ -63,8 +67,8 @@ The places the author is least sure about; look at these specifically:
 - **`colorEffect` on a fully transparent base** (`progressRing` and `metaballs` use a black base). Try whether the shader is called on `Color.clear`.
 - **`glow`**: whether the effect may spill outside the view bounds is undocumented; try it without `.padding(48)` and confirm the halo gets clipped.
 - **`dithersColor`** (`swiftui-shaders.md` section 10): compare banding in `plasma` with and without it.
-- **`proxy.frame(in:)`** (`swift-patterns.md` section 4): does the scroll example compile?
-- **`AnimatedShader`**: with Settings ▸ Accessibility ▸ Motion ▸ Reduce Motion on, does the animation stop?
+- **`proxy.frame(in:)`** (`swift-patterns.md` section 4): the scroll example compiles; it has not been run.
+- **`AnimatedShader`**: with Settings ▸ Accessibility ▸ Motion ▸ Reduce Motion on, the animation stops (checked on `plasma` in the Simulator).
 - **Performance**: for `aurora`, `voronoiCells`, `sphereMarch` and `glow`, note the device model and the frame rate you felt. This skill promises no fps value; your measurement goes into the README.
 - **Xcode Metal debugger**: do the steps in `performance-debugging.md` section 9 actually work on a SwiftUI shader? (Apple's articles do not mention SwiftUI.) If not, that section needs fixing.
 
@@ -118,4 +122,4 @@ If you see an unexpected trigger or a miss, edit the `description` field in `SKI
 - [x] The copyright holder name in `LICENSE` is filled in.
 - [x] No third-party shader code (Shadertoy etc.) got into the repo; the examples in `ShadertoyPorts.metal` were written for this skill.
 - [ ] Information taken from Apple documentation is only paraphrased, with no long quotations (see "Sources" in the README).
-- [ ] The repo is public and the install command in the README works with your own repo name.
+- [x] The repo is public and the install command in the README works with your own repo name.

@@ -45,9 +45,9 @@ You don't have to say "shader". Asking for a glow, a wave or a pixelate effect i
 
 ## The demo app
 
-![All 26 ShaderLab demos](docs/demos.jpg)
+![ShaderLab demos](docs/demos.jpg)
 
-`examples/ShaderLab` has every recipe wired into a small app. Open `ShaderLab.xcodeproj`, pick your team and a bundle ID under Signing, and run it. Two launch arguments help with testing: `-demo plasma` opens one demo directly and `-showFPS` puts a frame counter on screen.
+`examples/ShaderLab` has every recipe wired into a small app. Open `ShaderLab.xcodeproj`, pick your team and a bundle ID under Signing, and run it. Three launch arguments help with testing: `-demo plasma` opens one demo directly, `-showFPS` puts a frame counter on screen, and `-autoDrive` moves the sliders and touch points for you.
 
 ## What's in the skill
 
@@ -86,23 +86,26 @@ Shader mistakes in SwiftUI rarely fail loudly. If a Swift argument has the wrong
 
 - `tools/check_arguments.py` reads every `ShaderLibrary` call in the demo app and compares it with the `[[ stitchable ]]` signature in the `.metal` files: count, order and type, including the `half4` that `.color` becomes and the extra count parameter of array arguments.
 - The recipe docs are generated from the `.metal` files, so the code people copy from `recipes.md` is the code that compiles in the demo.
-- [GitHub Actions](.github/workflows/build.yml) runs both checks and builds the demo app on every push.
+- `tools/check_snippets.py` type-checks every Swift snippet in the docs, in Swift 5 and Swift 6 mode.
+- [GitHub Actions](.github/workflows/build.yml) runs these checks and builds the demo app on every push.
 
-Running all 26 demos turned up three bugs that compiled fine. The metaballs orbited outside a portrait view, the raymarched sphere was too close to the camera to fit its frame, and the ripple faded in under half a second. All three are fixed.
+Running the demos turned up three bugs that compiled fine. The metaballs orbited outside a portrait view, the raymarched sphere was too close to the camera to fit its frame, and the ripple faded in under half a second. All three are fixed.
 
 ## Testing
 
-Last tested on 2026-11-21 with Xcode 26.3, the iOS 26.2 Simulator and an iPhone 13 on iOS 26.7.3.
+Last tested on 2026-12-31 with Xcode 26.3 and the iOS 26.2 Simulator. The speed row is from 2026-11-21, on an iPhone 13 with iOS 26.7.3.
 
 | | Result |
 |---|---|
 | `.metal` files | Compile and link into one library |
 | Demo app | Builds for iOS 17+ in Debug and Release |
-| Swift arguments vs. shader parameters | All 26 calls match (`tools/check_arguments.py`) |
-| Looks | All 26 demos match `TESTING.md` |
-| Speed | 60 fps on iPhone 13 for every demo over 10 s |
+| Swift arguments vs. shader parameters | All 29 calls match (`tools/check_arguments.py`) |
+| Swift snippets in the docs | All 35 type-check in Swift 5 and 6 mode (`tools/check_snippets.py`) |
+| Looks | All 29 demos checked against `TESTING.md` from Simulator screenshots, the interactive ones while moving |
+| Reduce Motion | Stops the animation (checked on plasma) |
+| Speed | About 60 fps on iPhone 13 over 10 s in the 26 demos that existed then, with nobody touching the screen |
 
-The fps number counts main-thread frames, so it won't catch a shader that is slow on the GPU. Use Instruments for that. Older devices haven't been measured. The Xcode Metal debugger steps come from Apple's docs and haven't been tried on a SwiftUI shader yet.
+The fps number counts main-thread frames, so it won't catch a shader that is slow on the GPU. Use Instruments for that. Ripple, lens, swirl and dissolve were idle during that run, and metaballs, the sphere and ripple have changed since, so measure those yourself before relying on them. Older devices haven't been measured. The RealityKit example compiles but hasn't been run. The Xcode Metal debugger steps come from Apple's docs and haven't been tried on a SwiftUI shader yet.
 
 If something breaks on your device, open an issue with the Xcode and iOS versions, the device, and the error text.
 
@@ -113,6 +116,7 @@ The code in `recipes.md`, `shadertoy-to-msl.md`, `advanced-techniques.md` and `p
 ```bash
 python3 skills/ios-shader-guide/tools/build_recipes.py
 python3 skills/ios-shader-guide/tools/check_arguments.py
+python3 skills/ios-shader-guide/tools/check_snippets.py
 ```
 
 and build the demo app. Without Xcode, `tools/syntax_check.py` does a rough syntax pass.

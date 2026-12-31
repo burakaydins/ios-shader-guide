@@ -19,6 +19,9 @@ jobs:
           python3 skills/ios-shader-guide/tools/build_recipes.py
           git diff --exit-code -- skills/ios-shader-guide/references
 
+      - name: Swift snippets in the docs compile
+        run: python3 skills/ios-shader-guide/tools/check_snippets.py
+
       - name: Metal toolchain
         run: xcrun -sdk iphoneos metal --version || xcodebuild -downloadComponent MetalToolchain
 

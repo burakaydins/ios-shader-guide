@@ -1,6 +1,6 @@
 # Swift side: reusable patterns
 
-All iOS 17+. Build in Xcode; if you could not compile, tell the user.
+All iOS 17+. The snippets here are type-checked in Swift 5 and 6 mode (`tools/check_snippets.py`); if you change one and could not compile it, tell the user.
 
 ## Contents
 1. `AnimatedShader`: the time source (with Reduce Motion and frame rate)
@@ -118,7 +118,7 @@ ScrollView {
 }
 ```
 
-This example drives `shimmer`'s `time` argument with the scroll position. Verify the signature and behavior of `proxy.frame(in:)` by building. In scrolling list cells `layerEffect` / `distortionEffect` can be expensive; measure first with a small list (see `performance-debugging.md`).
+This example drives `shimmer`'s `time` argument with the scroll position. The snippet type-checks, but it has not been run in the demo app. In scrolling list cells `layerEffect` / `distortionEffect` can be expensive; measure first with a small list (see `performance-debugging.md`).
 
 ## 5. Holographic card driven by tilt (CoreMotion)
 
@@ -170,7 +170,7 @@ Combine `ViewModifier` with `Animatable` and `progress` is interpolated by the S
 ```swift
 struct DissolveModifier: ViewModifier, Animatable {
     var progress: Double                       // 0 = visible, 1 = gone
-    var animatableData: Double {
+    nonisolated var animatableData: Double {   // nonisolated: needed in Swift 6 mode
         get { progress }
         set { progress = newValue }
     }

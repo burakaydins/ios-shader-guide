@@ -163,7 +163,7 @@ A rainbow reflection and glitter specks; it shifts with `tilt` (−1…1). Can b
 @State private var tilt = CGSize.zero
 
 card
-    .visualEffect { c, proxy in
+    .visualEffect { [tilt] c, proxy in          // capture state by value: Swift 6 mode asks for it
         c.colorEffect(ShaderLibrary.holo(.float2(proxy.size), .float2(tilt.width, tilt.height)))
     }
     .gesture(DragGesture(minimumDistance: 0)
@@ -179,7 +179,7 @@ As `progress` goes 0 → 1 the view disappears piece by piece along a noise patt
 {{code:dissolve}}
 
 ```swift
-content.visualEffect { c, proxy in
+content.visualEffect { [progress] c, proxy in
     c.colorEffect(ShaderLibrary.dissolve(.float2(proxy.size), .float(progress), .float(6), .color(.orange)))
 }
 ```

@@ -151,9 +151,9 @@ struct HoloCard: View {
         RoundedRectangle(cornerRadius: 24)
             .fill(.indigo.gradient)
             .frame(width: 280, height: 400)
-            .visualEffect { c, proxy in
+            .visualEffect { [tilt = model.tilt] c, proxy in   // capture state by value for Swift 6 mode
                 c.colorEffect(ShaderLibrary.holo(.float2(proxy.size),
-                                                 .float2(model.tilt.width, model.tilt.height)))
+                                                 .float2(tilt.width, tilt.height)))
             }
             .onAppear { model.start() }
             .onDisappear { model.stop() }
@@ -176,7 +176,7 @@ struct DissolveModifier: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        content.visualEffect { c, proxy in
+        content.visualEffect { [progress] c, proxy in
             c.colorEffect(ShaderLibrary.dissolve(.float2(proxy.size),
                                                  .float(Float(progress)),
                                                  .float(6),

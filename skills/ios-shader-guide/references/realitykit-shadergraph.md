@@ -119,6 +119,7 @@ That `time()` and `set_base_color` can be called with these types was inferred f
 import RealityKit
 import Metal
 
+@MainActor
 func makePulsingSphere() throws -> ModelEntity {
     guard let device = MTLCreateSystemDefaultDevice(),
           let library = device.makeDefaultLibrary() else {

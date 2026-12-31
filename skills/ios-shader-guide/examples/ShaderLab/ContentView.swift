@@ -1,5 +1,5 @@
 // ContentView.swift
-// A list of demos, one per recipe in references/recipes.md..
+// A list of demos: every recipe in references/recipes.md, plus UI parts, Shadertoy ports and debug shaders.
 // License: MIT (see LICENSE at the repo root).
 
 import SwiftUI
@@ -17,6 +17,8 @@ enum Demo: String, CaseIterable, Identifiable {
     case wave, swirl
     // UI parts
     case dotGrid, progressRing
+    // Shadertoy-style ports (ShadertoyPorts.metal)
+    case shadertoyDefault, kaleido, wrapped
     // debugging
     case debugUV, debugGrid, debugAlpha
 
@@ -47,6 +49,9 @@ enum Demo: String, CaseIterable, Identifiable {
         case .swirl: "swirl (drag)"
         case .dotGrid: "dotGrid"
         case .progressRing: "progressRing"
+        case .shadertoyDefault: "shadertoyDefault"
+        case .kaleido: "kaleido"
+        case .wrapped: "wrappedShader"
         case .debugUV: "debugUV"
         case .debugGrid: "debugGrid"
         case .debugAlpha: "debugAlpha"
@@ -59,6 +64,7 @@ enum Demo: String, CaseIterable, Identifiable {
         ("Layer effects", [.chromatic, .pixelate, .ripple, .lens, .glitch, .glow]),
         ("Distortion effects", [.wave, .swirl]),
         ("UI parts", [.dotGrid, .progressRing]),
+        ("Shadertoy ports", [.shadertoyDefault, .kaleido, .wrapped]),
         ("Debugging", [.debugUV, .debugGrid, .debugAlpha]),
     ]
 }
@@ -124,6 +130,9 @@ struct DemoScreen: View {
         case .swirl: SwirlDemo()
         case .dotGrid: DotGridDemo()
         case .progressRing: ProgressRingDemo()
+        case .shadertoyDefault: ShadertoyDefaultDemo()
+        case .kaleido: KaleidoDemo()
+        case .wrapped: WrappedShaderDemo()
         case .debugUV: DebugUVDemo()
         case .debugGrid: DebugGridDemo()
         case .debugAlpha: DebugAlphaDemo()
@@ -252,6 +261,7 @@ struct VignetteDemo: View {
             Spacer()
             LabeledSlider(title: "strength", value: $strength, range: 0...1)
         }
+        .autoDrive { t in strength = 0.5 + 0.5 * sin(t * 2) }
     }
 }
 
@@ -313,6 +323,7 @@ struct HoloDemo: View {
                         withAnimation(.spring) { tilt = .zero }
                     }
             )
+            .autoDrive { t in tilt = CGSize(width: sin(t * 2), height: cos(t * 2)) }
             .overlay(alignment: .bottom) {
                 Text("drag the card").font(.caption).foregroundStyle(.white.opacity(0.6)).padding()
             }
@@ -322,7 +333,7 @@ struct HoloDemo: View {
 // Animatable wrapper so `progress` interpolates inside withAnimation (see swift-patterns.md, section 6).
 struct DissolveEffect: ViewModifier, Animatable {
     var progress: Double
-    var animatableData: Double {
+    nonisolated var animatableData: Double {
         get { progress }
         set { progress = newValue }
     }
@@ -350,6 +361,7 @@ struct DissolveDemo: View {
             .buttonStyle(.borderedProminent)
             .padding(.bottom, 24)
         }
+        .autoDrive(every: 1.7) { _ in withAnimation(.easeInOut(duration: 1.6)) { gone.toggle() } }
     }
 }
 
@@ -378,6 +390,7 @@ struct ChromaticDemo: View {
             Spacer()
             LabeledSlider(title: "amount (pt)", value: $amount, range: 0...16)
         }
+        .autoDrive { t in amount = 8 + 8 * sin(t * 2) }
     }
 }
 
@@ -394,6 +407,7 @@ struct PixelateDemo: View {
             Spacer()
             LabeledSlider(title: "cell (pt)", value: $cell, range: 2...40)
         }
+        .autoDrive { t in cell = 21 + 19 * sin(t * 2) }
     }
 }
 
@@ -416,6 +430,10 @@ struct RippleDemo: View {
                     startDate = Date()
                 })
         }
+        .autoDrive(every: 2) { t in
+            origin = CGPoint(x: 160 + 80 * sin(t), y: 160 + 80 * cos(t))
+            startDate = Date()
+        }
     }
 }
 
@@ -427,6 +445,7 @@ struct LensDemo: View {
             .layerEffect(ShaderLibrary.lens(.float2(touch), .float(80), .float(0.5)),
                          maxSampleOffset: CGSize(width: 80, height: 80))
             .gesture(DragGesture(minimumDistance: 0).onChanged { touch = $0.location })
+            .autoDrive { t in touch = CGPoint(x: 160 + 80 * sin(t * 2), y: 160 + 80 * cos(t * 2)) }
     }
 }
 
@@ -471,6 +490,7 @@ struct SwirlDemo: View {
             .distortionEffect(ShaderLibrary.swirl(.float2(touch), .float(120), .float(3)),
                               maxSampleOffset: CGSize(width: 240, height: 240))
             .gesture(DragGesture(minimumDistance: 0).onChanged { touch = $0.location })
+            .autoDrive { t in touch = CGPoint(x: 160 + 80 * sin(t * 2), y: 160 + 80 * cos(t * 2)) }
     }
 }
 
@@ -499,6 +519,48 @@ struct ProgressRingDemo: View {
             Spacer()
             LabeledSlider(title: "progress", value: $progress, range: 0...1)
         }
+        .autoDrive { t in progress = 0.5 + 0.5 * sin(t * 2) }
+    }
+}
+
+// MARK: - Shadertoy ports
+
+struct ShadertoyDefaultDemo: View {
+    var body: some View {
+        AnimatedShader { t in
+            Rectangle()
+                .visualEffect { content, proxy in
+                    content.colorEffect(ShaderLibrary.shadertoyDefault(.float2(proxy.size), .float(t)))
+                }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding()
+    }
+}
+
+struct KaleidoDemo: View {
+    var body: some View {
+        AnimatedShader { t in
+            Rectangle()
+                .visualEffect { content, proxy in
+                    content.colorEffect(ShaderLibrary.kaleido(.float2(proxy.size), .float(t)))
+                }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding()
+    }
+}
+
+struct WrappedShaderDemo: View {
+    var body: some View {
+        AnimatedShader { t in
+            Rectangle()
+                .visualEffect { content, proxy in
+                    content.colorEffect(ShaderLibrary.wrappedShader(.float2(proxy.size), .float(t)))
+                }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding()
     }
 }
 

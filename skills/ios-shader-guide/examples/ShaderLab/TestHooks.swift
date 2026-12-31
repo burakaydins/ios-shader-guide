@@ -2,6 +2,7 @@
 // Optional launch arguments for testing (off by default):
 //   -demo <name>   open a demo directly, e.g. -demo plasma (names: Demo raw values)
 //   -showFPS       show a frame-rate meter on demo screens and print one line per second to stdout
+//   -autoDrive     move sliders and touch points by themselves, to measure interactive demos
 // In Xcode: Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Arguments.
 // License: MIT (see LICENSE at the repo root).
 
@@ -17,6 +18,21 @@ enum LaunchOptions {
     }
 
     static var showFPS: Bool { arguments.contains("-showFPS") }
+    static var autoDrive: Bool { arguments.contains("-autoDrive") }
+}
+
+extension View {
+    /// With `-autoDrive`, calls `step` with the elapsed seconds, 60 times a second by default.
+    func autoDrive(every interval: Double = 1.0 / 60, _ step: @escaping @MainActor (Double) -> Void) -> some View {
+        task {
+            guard LaunchOptions.autoDrive else { return }
+            let start = Date()
+            while !Task.isCancelled {
+                step(Date().timeIntervalSince(start))
+                try? await Task.sleep(for: .seconds(interval))
+            }
+        }
+    }
 }
 
 /// Counts display-link callbacks on the main thread. A drop means the main thread

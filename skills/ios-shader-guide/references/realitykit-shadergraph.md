@@ -2,7 +2,7 @@
 
 SwiftUI shader modifiers are for 2D views. If the user wants to customize the surface or geometry of a 3D entity, a different tool is needed. This file is enough to make that decision and take the first step; it does not teach all of RealityKit.
 
-The information comes from these Apple pages: ShaderGraph (framework landing page), "Materials, textures, and shaders" (RealityKit) and "Modifying RealityKit rendering using custom materials". The code samples below were written for this skill and are **not compiled**; try them in Xcode.
+The information comes from these Apple pages: ShaderGraph (framework landing page), "Materials, textures, and shaders" (RealityKit) and "Modifying RealityKit rendering using custom materials". The code samples below were written for this skill. They compile for iOS 17 (Xcode 26.3) but have **not been run**; check the result on a device.
 
 ## Contents
 1. Which path for which job
@@ -87,7 +87,7 @@ According to Apple's article, `CustomMaterial` supports two kinds of Metal funct
 - For entities loaded from a USDZ or `.reality` file you need to flip the UV y axis (`uv.y = 1.0 - uv.y`). This is a trap similar to the y flip in Shadertoy.
 - Apple's supplementary document: the "Metal RealityKit APIs" PDF (the full reference of the custom shader API). Verify function names and types there.
 
-### Example: pulsing color + breathing geometry (the author's example, not compiled)
+### Example: pulsing color + breathing geometry (the author's example, compiled but not run)
 
 ```metal
 #include <metal_stdlib>
